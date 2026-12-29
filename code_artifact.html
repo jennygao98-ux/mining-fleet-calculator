@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电动/自动驾驶矿卡配车计算器</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --emerald: #059669;
+      --emerald-dark: #065f46;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #6ee7b7;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #10b981;
+      color: #052e16;
+    }
+    .btn-primary:hover { background: #34d399; }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      color: var(--emerald-dark);
+      font-size: 12px;
+    }
+    .btn-link:hover { text-decoration: underline; }
+
+    main { padding: 20px 0 44px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .kpi-value.emerald { color: var(--emerald-dark); }
+    .kpi-sub { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+    .presets-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+    }
+    .presets-bar.active { display: flex; }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip:hover { background: #d1fae5; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .seg button.active {
+      background: var(--emerald-dark);
+      color: #fff;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"], select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus, textarea:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    input.highlight {
+      background: var(--emerald-soft);
+      border-color: #34d399;
+      font-weight: 700;
+    }
+
+    .checkbox-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      font-size: 12px;
+      color: #78350f;
+      margin-top: 10px;
+    }
+
+    .checkbox-box input { margin-top: 2px; accent-color: var(--emerald); }
+
+    details {
+      margin-top: 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      padding: 11px 13px;
+    }
+
+    summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .audit-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .audit-box strong { color: #6ee7b7; }
+    .audit-box .warn { color: #fcd34d; }
+
+    .audit-mini {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .audit-mini { grid-template-columns: 1fr; }
+    }
+
+    .audit-mini > div {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .audit-mini .k { font-size: 11px; color: var(--muted); }
+    .audit-mini .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; }
+    tr.current-row { background: var(--emerald-soft); font-weight: 700; }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: var(--emerald-dark);
+      margin-left: 6px;
+    }
+
+    textarea {
+      background: var(--surface-alt);
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: none;
+      max-width: 340px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #34d399;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge">EV·AGV</div>
+        <div>
+          <h1>电动/自动驾驶矿卡配车计算器</h1>
+          <p>吨数 / 自然方(BCM)双口径 · 趟/小时主公式 · 防重复扣减审计 · 备用车校核</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnSavePreset" class="btn-primary" type="button">保存当前方案</button>
+        <button id="btnCopySummary" class="btn-ghost" type="button">一键复制客户摘要</button>
+        <button id="btnReset" class="btn-ghost" type="button">恢复默认</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="container">
+    <!-- KPI 概览 -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">配置车辆数（含备用车校核）</div>
+        <div id="kpiFleet" class="kpi-value emerald tabular">-- 台</div>
+        <div id="kpiFleetSub" class="kpi-sub tabular">理论 -- · 取整 -- · 备用 --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">单车有效日产量（主口径）</div>
+        <div id="kpiDailyOut" class="kpi-value tabular">--</div>
+        <div id="kpiDailyOutSub" class="kpi-sub tabular">等效 --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">单车日趟数</div>
+        <div id="kpiDailyTrips" class="kpi-value tabular">-- 趟/天</div>
+        <div id="kpiDailyTripsSub" class="kpi-sub tabular">-- 趟/h × -- h</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">车队年有效产能校核</div>
+        <div id="kpiAnnualCap" class="kpi-value tabular">--</div>
+        <div id="kpiAnnualCapSub" class="kpi-sub tabular">目标 --</div>
+      </div>
+    </section>
+
+    <!-- 本地预设 -->
+    <section id="presetsBar" class="card presets-bar">
+      <div class="preset-chips" id="presetChips"></div>
+      <button id="btnClearPresets" class="btn-link" type="button" style="color: var(--rose);">清空本地方案</button>
+    </section>
+
+    <div class="layout">
+      <!-- 左侧参数输入 -->
+      <section class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. 运量与作业节奏</h2>
+            <div class="seg" role="group" aria-label="目标运量口径">
+              <button id="btnUnitTons" class="active" type="button">吨数口径 (t)</button>
+              <button id="btnUnitBcm" type="button">自然方口径 (BCM)</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="annualTarget" id="annualTargetLabel">年目标运量（万吨/年）</label>
+              <input id="annualTarget" type="number" min="0.1" step="10" value="450" />
+            </div>
+            <div>
+              <label for="workDays">年作业天数（天/年）</label>
+              <input id="workDays" type="number" min="1" max="366" step="5" value="330" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 12px;">
+            <div>
+              <label for="tripsPerHour">趟/小时（主输入）</label>
+              <input id="tripsPerHour" class="highlight" type="number" min="0.1" max="30" step="0.05" value="3.0" />
+            </div>
+            <div>
+              <label for="effectiveHours">日有效作业小时</label>
+              <input id="effectiveHours" type="number" min="1" max="24" step="0.5" value="20" />
+            </div>
+            <div>
+              <label for="availabilityPct">出勤率（%）</label>
+              <input id="availabilityPct" type="number" min="1" max="100" step="1" value="88" />
+            </div>
+          </div>
+
+          <label class="checkbox-box">
+            <input id="skipAvailabilityCheckbox" type="checkbox" />
+            <span>
+              <strong>防重复扣减开关：</strong>「趟/小时或日有效作业小时已扣减停机，不再乘出勤率」（勾选后单车有效日产量按 100% 系数审计，仅作对比与核对）。
+            </span>
+          </label>
+
+          <details>
+            <summary>可选辅助：按运距/速度辅助估算「趟/小时」（不自动覆盖出勤率）</summary>
+            <div class="grid-4" style="margin-top: 10px;">
+              <div>
+                <label for="haulKm">单程运距 (km)</label>
+                <input id="haulKm" type="number" min="0.1" step="0.2" value="4.5" />
+              </div>
+              <div>
+                <label for="loadedSpeed">重载速度 (km/h)</label>
+                <input id="loadedSpeed" type="number" min="1" step="1" value="18" />
+              </div>
+              <div>
+                <label for="emptySpeed">空载速度 (km/h)</label>
+                <input id="emptySpeed" type="number" min="1" step="1" value="26" />
+              </div>
+              <div>
+                <label for="fixedMin">装卸/排队 (min)</label>
+                <input id="fixedMin" type="number" min="0" step="0.5" value="6" />
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+              <span id="helperPreview" class="hint tabular" style="margin:0;">--</span>
+              <button id="btnApplyHelper" class="btn-dark" type="button">填入趟/小时</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2. 车型预设与物料物性</h2>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="modelPreset">电动/自动驾驶矿卡预设</label>
+            <select id="modelPreset">
+              <option value="90t">90t 电动自动驾驶矿卡（装载 90t / 松方 58.5 m³）</option>
+              <option value="120t" selected>120t 电动自动驾驶矿卡（装载 120t / 松方 78.0 m³）</option>
+              <option value="150t">150t 电动自动驾驶矿卡（装载 150t / 松方 97.5 m³）</option>
+              <option value="custom">自定义车型参数</option>
+            </select>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="payloadTons">单趟实际装载吨数 (t/趟)</label>
+              <input id="payloadTons" type="number" min="0.1" step="1" value="120" />
+            </div>
+            <div>
+              <label for="looseM3">单趟松方量 (松方/趟)</label>
+              <input id="looseM3" type="number" min="0.1" step="0.5" value="78.0" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div>
+              <label for="swellFactor">松散系数（可编辑）</label>
+              <input id="swellFactor" type="number" min="0.5" max="3" step="0.05" value="1.30" />
+            </div>
+            <div>
+              <label for="inSituDensity">原状密度（t/自然方，可编辑）</label>
+              <input id="inSituDensity" type="number" min="0.5" max="6" step="0.05" value="2.00" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>3. 备用车策略校核</h2>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="spareMode">备用车规则</label>
+              <select id="spareMode">
+                <option value="none">不额外加备车</option>
+                <option value="fixed">固定 +N 台</option>
+                <option value="percent" selected>按比例 +X% 向上取整</option>
+              </select>
+            </div>
+            <div>
+              <label id="spareValLabel" for="spareVal">缓冲比例 X (%)</label>
+              <input id="spareVal" type="number" min="0" max="100" step="5" value="10" />
+            </div>
+            <div>
+              <label for="minFleet">最低可用台数兜底</label>
+              <input id="minFleet" type="number" min="0" max="200" step="1" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>4. 双向换算器（松方 ↔ 自然方 ↔ 吨数）</h2>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="convLoose">松方量 (m³)</label>
+              <input id="convLoose" type="number" min="0" step="100" value="13000" />
+            </div>
+            <div>
+              <label for="convBcm">自然方 (BCM)</label>
+              <input id="convBcm" type="number" min="0" step="100" value="10000" />
+            </div>
+            <div>
+              <label for="convTons">吨数 (t)</label>
+              <input id="convTons" type="number" min="0" step="100" value="20000" />
+            </div>
+          </div>
+          <div class="hint">
+            公式：自然方 = 松方 ÷ 松散系数；吨数 = 自然方 × 原状密度；吨数 = 松方 ÷ 松散系数 × 原状密度。
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧审计、敏感性、摘要 -->
+      <section class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2>实时公式审计轨迹</h2>
+            <span id="auditBadge" class="pill">出勤率生效</span>
+          </div>
+          <div id="auditBox" class="audit-box tabular"></div>
+          <div class="audit-mini tabular">
+            <div>
+              <div class="k">单车有效日产量（吨）</div>
+              <div id="miniTons" class="v">--</div>
+            </div>
+            <div>
+              <div class="k">单车有效日产量（BCM）</div>
+              <div id="miniBcm" class="v">--</div>
+            </div>
+            <div>
+              <div class="k">理论车辆数</div>
+              <div id="miniTheory" class="v">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>出勤率敏感性对比（80% / 85% / 88% / 92%）</h2>
+            <span class="hint" style="margin:0;">含同一备用车与兜底策略</span>
+          </div>
+          <div class="table-wrap">
+            <table class="tabular">
+              <thead>
+                <tr>
+                  <th>出勤率</th>
+                  <th class="num">单车有效日产</th>
+                  <th class="num">理论车辆数</th>
+                  <th class="num">向上取整</th>
+                  <th class="num">备用/兜底加车</th>
+                  <th class="num">配置车辆数</th>
+                </tr>
+              </thead>
+              <tbody id="sensitivityBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>客户方案摘要（可编辑后复制）</h2>
+            <button id="btnCopyInline" class="btn-link" type="button">复制摘要</button>
+          </div>
+          <textarea id="summaryText" rows="9"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        '90t':  { label: '90t 电动自动驾驶矿卡', tons: 90,  loose: 58.5, swell: 1.30, density: 2.00 },
+        '120t': { label: '120t 电动自动驾驶矿卡', tons: 120, loose: 78.0, swell: 1.30, density: 2.00 },
+        '150t': { label: '150t 电动自动驾驶矿卡', tons: 150, loose: 97.5, swell: 1.30, density: 2.00 },
+        'custom': { label: '自定义车型参数', tons: 120, loose: 78.0, swell: 1.30, density: 2.00 }
+      };
+
+      const STORAGE_KEY = 'boonray_fleet_calc_presets_v3';
+      let unitMode = 'tons'; // 'tons' | 'bcm'
+
+      const $ = (id) => document.getElementById(id);
+      const numVal = (id, fallback = 0) => {
+        const v = parseFloat($(id).value);
+        return Number.isFinite(v) ? v : fallback;
+      };
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function setUnit(mode) {
+        unitMode = mode;
+        const isTons = mode === 'tons';
+        $('btnUnitTons').classList.toggle('active', isTons);
+        $('btnUnitBcm').classList.toggle('active', !isTons);
+        $('annualTargetLabel').textContent = isTons ? '年目标运量（万吨/年）' : '年目标运量（万自然方/年）';
+        calculate();
+      }
+
+      function syncSpareUI() {
+        const mode = $('spareMode').value;
+        const inp = $('spareVal');
+        if (mode === 'none') {
+          $('spareValLabel').textContent = '缓冲参数（已停用）';
+          inp.disabled = true;
+        } else if (mode === 'fixed') {
+          $('spareValLabel').textContent = '固定备用台数 (+N)';
+          inp.disabled = false;
+        } else {
+          $('spareValLabel').textContent = '缓冲比例 X (%)';
+          inp.disabled = false;
+        }
+      }
+
+      function updateHelper() {
+        const dist = Math.max(0.1, numVal('haulKm', 4.5));
+        const vLoad = Math.max(1, numVal('loadedSpeed', 18));
+        const vEmpty = Math.max(1, numVal('emptySpeed', 26));
+        const fixedMin = Math.max(0, numVal('fixedMin', 6));
+        const cycleMin = (dist / vLoad) * 60 + (dist / vEmpty) * 60 + fixedMin;
+        const tph = 60 / Math.max(0.5, cycleMin);
+        $('helperPreview').textContent = `循环 ${cycleMin.toFixed(1)} min → 约 ${tph.toFixed(2)} 趟/小时`;
+        return tph;
+      }
+
+      function syncConverter(source) {
+        const swell = Math.max(0.1, numVal('swellFactor', 1.30));
+        const density = Math.max(0.1, numVal('inSituDensity', 2.00));
+        if (source === 'loose') {
+          const loose = Math.max(0, numVal('convLoose', 0));
+          const bcm = loose / swell;
+          $('convBcm').value = bcm.toFixed(1);
+          $('convTons').value = (bcm * density).toFixed(1);
+        } else if (source === 'bcm') {
+          const bcm = Math.max(0, numVal('convBcm', 0));
+          $('convLoose').value = (bcm * swell).toFixed(1);
+          $('convTons').value = (bcm * density).toFixed(1);
+        } else {
+          const tons = Math.max(0, numVal('convTons', 0));
+          const bcm = tons / density;
+          $('convBcm').value = bcm.toFixed(1);
+          $('convLoose').value = (bcm * swell).toFixed(1);
+        }
+      }
+
+      function readState() {
+        return {
+          unitMode,
+          annualTargetWan: Math.max(0.01, numVal('annualTarget', 450)),
+          workDays: Math.max(1, numVal('workDays', 330)),
+          tripsPerHour: Math.max(0.05, numVal('tripsPerHour', 3.0)),
+          effectiveHours: Math.max(0.5, Math.min(24, numVal('effectiveHours', 20))),
+          availabilityPct: Math.max(1, Math.min(100, numVal('availabilityPct', 88))),
+          skipAvail: $('skipAvailabilityCheckbox').checked,
+          presetKey: $('modelPreset').value,
+          payloadTons: Math.max(0.1, numVal('payloadTons', 120)),
+          looseM3: Math.max(0.1, numVal('looseM3', 78)),
+          swell: Math.max(0.1, numVal('swellFactor', 1.30)),
+          density: Math.max(0.1, numVal('inSituDensity', 2.00)),
+          spareMode: $('spareMode').value,
+          spareVal: Math.max(0, numVal('spareVal', 10)),
+          minFleet: Math.max(0, Math.floor(numVal('minFleet', 0)))
+        };
+      }
+
+      function runFormula(s, overrideAvailPct) {
+        const availPct = typeof overrideAvailPct === 'number' ? overrideAvailPct : s.availabilityPct;
+        const availFactor = s.skipAvail ? 1 : (availPct / 100);
+
+        // 1. 单车日趟数 = 趟/小时 × 日有效作业小时
+        const dailyTrips = s.tripsPerHour * s.effectiveHours;
+
+        // 2. 单车有效日产量（吨）= 单车日趟数 × 单趟实际装载吨数 × 出勤率
+        const dailyTons = dailyTrips * s.payloadTons * availFactor;
+
+        // 3. 单车有效日产量（自然方 BCM）= 单车日趟数 × (单趟松方量 ÷ 松散系数) × 出勤率
+        const dailyBcm = dailyTrips * (s.looseM3 / s.swell) * availFactor;
+
+        // 4. 理论车辆数 = 年目标运量 ÷ 年作业天数 ÷ 单车有效日产量
+        const annualTargetBase = s.annualTargetWan * 10000;
+        const dailyTargetBase = annualTargetBase / s.workDays;
+        const dailyOut = s.unitMode === 'tons' ? dailyTons : dailyBcm;
+        const theoreticalFleet = dailyTargetBase / Math.max(0.0001, dailyOut);
+
+        // 5. 配置车辆数 = ceil(理论车辆数) + 备用车策略校核 + 最低可用台数兜底
+        const ceilFleet = Math.ceil(theoreticalFleet);
+        let spareAdd = 0;
+        if (s.spareMode === 'fixed') spareAdd = Math.ceil(s.spareVal);
+        if (s.spareMode === 'percent') spareAdd = Math.ceil(ceilFleet * (s.spareVal / 100));
+
+        const afterSpare = ceilFleet + spareAdd;
+        const finalFleet = Math.max(afterSpare, s.minFleet);
+        const floorAdd = Math.max(0, finalFleet - afterSpare);
+        const totalAdd = spareAdd + floorAdd;
+
+        const fleetAnnualWan = (finalFleet * dailyOut * s.workDays) / 10000;
+
+        return {
+          availPct,
+          availFactor,
+          dailyTrips,
+          dailyTons,
+          dailyBcm,
+          annualTargetBase,
+          dailyOut,
+          theoreticalFleet,
+          ceilFleet,
+          spareAdd,
+          floorAdd,
+          totalAdd,
+          finalFleet,
+          fleetAnnualWan
+        };
+      }
+
+      function calculate() {
+        syncSpareUI();
+        updateHelper();
+
+        const s = readState();
+        const r = runFormula(s);
+        const isTons = s.unitMode === 'tons';
+        const uLabel = isTons ? '吨' : 'BCM';
+        const uWan = isTons ? '万吨' : '万BCM';
+        const presetName = PRESETS[s.presetKey]?.label || '自定义车型';
+
+        $('kpiFleet').textContent = `${r.finalFleet} 台`;
+        $('kpiFleetSub').textContent = `理论 ${r.theoreticalFleet.toFixed(2)} · 取整 ${r.ceilFleet} · 备用/兜底 +${r.totalAdd}`;
+
+        $('kpiDailyOut').textContent = `${Math.round(r.dailyOut).toLocaleString()} ${uLabel}/天`;
+        $('kpiDailyOutSub').textContent = isTons
+          ? `等效 ${Math.round(r.dailyBcm).toLocaleString()} BCM/天`
+          : `等效 ${Math.round(r.dailyTons).toLocaleString()} 吨/天`;
+
+        $('kpiDailyTrips').textContent = `${r.dailyTrips.toFixed(1)} 趟/天`;
+        $('kpiDailyTripsSub').textContent = `${s.tripsPerHour} 趟/h × ${s.effectiveHours} h`;
+
+        $('kpiAnnualCap').textContent = `${r.fleetAnnualWan.toFixed(1)} ${uWan}`;
+        $('kpiAnnualCapSub').textContent = `目标 ${s.annualTargetWan} ${uWan} · ${s.workDays} 天/年`;
+
+        $('auditBadge').textContent = s.skipAvail ? '已跳过出勤率（防重复扣减）' : `出勤率 ${s.availabilityPct}% 生效`;
+        $('auditBadge').style.background = s.skipAvail ? '#fef3c7' : '#d1fae5';
+        $('auditBadge').style.color = s.skipAvail ? '#92400e' : '#065f46';
+
+        $('miniTons').textContent = `${Math.round(r.dailyTons).toLocaleString()} 吨/天`;
+        $('miniBcm').textContent = `${Math.round(r.dailyBcm).toLocaleString()} BCM/天`;
+        $('miniTheory').textContent = `${r.theoreticalFleet.toFixed(2)} 台`;
+
+        $('auditBox').innerHTML = [
+          `<div>1. 单车日趟数 = ${s.tripsPerHour} × ${s.effectiveHours} = <strong>${r.dailyTrips.toFixed(2)}</strong> 趟/天</div>`,
+          `<div>2. 单车有效日产量(吨) = ${r.dailyTrips.toFixed(2)} × ${s.payloadTons} × ${r.availFactor.toFixed(2)} = <strong>${r.dailyTons.toFixed(1)}</strong> 吨/天</div>`,
+          `<div>3. 单车有效日产量(BCM) = ${r.dailyTrips.toFixed(2)} × (${s.looseM3} ÷ ${s.swell}) × ${r.availFactor.toFixed(2)} = <strong>${r.dailyBcm.toFixed(1)}</strong> BCM/天</div>`,
+          `<div>4. 理论车辆数 = ${r.annualTargetBase.toLocaleString()} ÷ ${s.workDays} ÷ ${r.dailyOut.toFixed(1)} = <strong>${r.theoreticalFleet.toFixed(2)}</strong> 台</div>`,
+          `<div>5. 配置车辆数 = ceil(${r.theoreticalFleet.toFixed(2)}) [${r.ceilFleet}] + 备用(${r.spareAdd})${r.floorAdd ? ` + 兜底(${r.floorAdd})` : ''} = <strong>${r.finalFleet}</strong> 台</div>`,
+          `<div class="warn">6. 物性关系：吨数 = BCM × ${s.density}；BCM = 松方 ÷ ${s.swell}；吨数 = 松方 ÷ ${s.swell} × ${s.density}</div>`
+        ].join('');
+
+        const rates = [80, 85, 88, 92];
+        $('sensitivityBody').innerHTML = rates.map((rate) => {
+          const row = runFormula(s, rate);
+          const isCurrent = !s.skipAvail && Math.abs(rate - s.availabilityPct) < 0.01;
+          return `
+            <tr class="${isCurrent ? 'current-row' : ''}">
+              <td>${rate}%${isCurrent ? '<span class="pill">当前</span>' : ''}</td>
+              <td class="num">${Math.round(row.dailyOut).toLocaleString()} ${uLabel}/天</td>
+              <td class="num">${row.theoreticalFleet.toFixed(2)}</td>
+              <td class="num">${row.ceilFleet}</td>
+              <td class="num">+${row.totalAdd}</td>
+              <td class="num">${row.finalFleet} 台</td>
+            </tr>
+          `;
+        }).join('');
+
+        $('summaryText').value =
+`【电动/自动驾驶矿卡配车方案摘要】
+- 车型预设：${presetName}（单趟装载 ${s.payloadTons} t / 松方 ${s.looseM3} m³，松散系数 ${s.swell}，原状密度 ${s.density} t/BCM）
+- 目标运量与工期：年目标 ${s.annualTargetWan} ${uWan}，年作业 ${s.workDays} 天
+- 作业节奏：${s.tripsPerHour} 趟/h × ${s.effectiveHours} h = ${r.dailyTrips.toFixed(1)} 趟/天，${s.skipAvail ? '已跳过出勤率（防重复扣减）' : `出勤率 ${s.availabilityPct}%`}
+- 单车有效日产量：${Math.round(r.dailyTons).toLocaleString()} 吨/天（等效 ${Math.round(r.dailyBcm).toLocaleString()} BCM/天）
+- 配车结果：理论 ${r.theoreticalFleet.toFixed(2)} 台 → 向上取整 ${r.ceilFleet} 台 + 备用/兜底 ${r.totalAdd} 台 = 配置 ${r.finalFleet} 台（车队年有效产能约 ${r.fleetAnnualWan.toFixed(1)} ${uWan}）`;
+      }
+
+      function copySummary() {
+        const ta = $('summaryText');
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已复制中文客户方案摘要');
+        } catch (e) {
+          showToast('请手动全选文本框复制');
+        }
+      }
+
+      function loadPresets() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function renderPresets() {
+        const list = loadPresets();
+        $('presetsBar').classList.toggle('active', list.length > 0);
+        const box = $('presetChips');
+        box.innerHTML = '<span style="font-size:12px;font-weight:700;color:var(--muted);">已存方案：</span>';
+        list.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.textContent = `${item.name} · ${item.fleet}台`;
+          btn.addEventListener('click', () => {
+            const d = item.state;
+            setUnit(d.unitMode || 'tons');
+            $('annualTarget').value = d.annualTargetWan;
+            $('workDays').value = d.workDays;
+            $('tripsPerHour').value = d.tripsPerHour;
+            $('effectiveHours').value = d.effectiveHours;
+            $('availabilityPct').value = d.availabilityPct;
+            $('skipAvailabilityCheckbox').checked = !!d.skipAvail;
+            $('modelPreset').value = d.presetKey || 'custom';
+            $('payloadTons').value = d.payloadTons;
+            $('looseM3').value = d.looseM3;
+            $('swellFactor').value = d.swell;
+            $('inSituDensity').value = d.density;
+            $('spareMode').value = d.spareMode;
+            $('spareVal').value = d.spareVal;
+            $('minFleet').value = d.minFleet;
+            syncConverter('bcm');
+            calculate();
+            showToast(`已载入方案：${item.name}`);
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function savePreset() {
+        const s = readState();
+        const r = runFormula(s);
+        const name = `${s.presetKey}·${s.annualTargetWan}${s.unitMode === 'tons' ? '万吨' : '万BCM'}`;
+        const list = loadPresets();
+        list.unshift({ name, fleet: r.finalFleet, state: s });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 6)));
+        renderPresets();
+        showToast(`已保存：${name}`);
+      }
+
+      function resetAll() {
+        setUnit('tons');
+        $('annualTarget').value = 450;
+        $('workDays').value = 330;
+        $('tripsPerHour').value = 3.0;
+        $('effectiveHours').value = 20;
+        $('availabilityPct').value = 88;
+        $('skipAvailabilityCheckbox').checked = false;
+        $('modelPreset').value = '120t';
+        const p = PRESETS['120t'];
+        $('payloadTons').value = p.tons;
+        $('looseM3').value = p.loose;
+        $('swellFactor').value = p.swell;
+        $('inSituDensity').value = p.density;
+        $('spareMode').value = 'percent';
+        $('spareVal').value = 10;
+        $('minFleet').value = 0;
+        $('convBcm').value = 10000;
+        syncConverter('bcm');
+        calculate();
+        showToast('已恢复默认参数');
+      }
+
+      $('btnUnitTons').addEventListener('click', () => setUnit('tons'));
+      $('btnUnitBcm').addEventListener('click', () => setUnit('bcm'));
+
+      $('modelPreset').addEventListener('change', () => {
+        const p = PRESETS[$('modelPreset').value];
+        if (p && $('modelPreset').value !== 'custom') {
+          $('payloadTons').value = p.tons;
+          $('looseM3').value = p.loose;
+          $('swellFactor').value = p.swell;
+          $('inSituDensity').value = p.density;
+          syncConverter('bcm');
+        }
+        calculate();
+      });
+
+      $('btnApplyHelper').addEventListener('click', () => {
+        const tph = updateHelper();
+        $('tripsPerHour').value = tph.toFixed(2);
+        calculate();
+        showToast(`已填入 ${tph.toFixed(2)} 趟/小时`);
+      });
+
+      [
+        'annualTarget', 'workDays', 'tripsPerHour', 'effectiveHours', 'availabilityPct',
+        'skipAvailabilityCheckbox', 'haulKm', 'loadedSpeed', 'emptySpeed', 'fixedMin',
+        'payloadTons', 'looseM3', 'spareMode', 'spareVal', 'minFleet'
+      ].forEach((id) => $(id).addEventListener('input', calculate));
+
+      $('swellFactor').addEventListener('input', () => { syncConverter('bcm'); calculate(); });
+      $('inSituDensity').addEventListener('input', () => { syncConverter('bcm'); calculate(); });
+      $('convLoose').addEventListener('input', () => syncConverter('loose'));
+      $('convBcm').addEventListener('input', () => syncConverter('bcm'));
+      $('convTons').addEventListener('input', () => syncConverter('tons'));
+
+      $('btnSavePreset').addEventListener('click', savePreset);
+      $('btnCopySummary').addEventListener('click', copySummary);
+      $('btnCopyInline').addEventListener('click', copySummary);
+      $('btnReset').addEventListener('click', resetAll);
+      $('btnClearPresets').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        renderPresets();
+        showToast('已清空本地方案');
+      });
+
+      renderPresets();
+      syncConverter('bcm');
+      calculate();
+    })();
+  </script>
+</body>
+</html>
